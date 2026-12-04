@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PantauLele — Pantau Lele dalam Galon</title>
+  <meta name="description" content="Catatan harian budidaya lele rumahan dalam galon. Pantau pakan, ganti air, pertumbuhan, dan kontrol biaya secara langsung." />
+
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- PapaParse untuk parsing CSV dari Google Sheets GViz -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-[#EFF8FF] via-[#F7FBFF] to-white text-slate-800 font-sans antialiased selection:bg-sky-200 selection:text-sky-900">
+
+  <!-- 1. STICKY NAVBAR -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-sky-100/80">
+    <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between">
+      <!-- Logo Siluet Ikan Lele + Teks -->
+      <a href="#top" class="flex items-center gap-2.5 group focus:outline-none">
+        <span class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow-sm shadow-sky-600/20 group-hover:bg-sky-700 transition-colors">
+          <!-- Ikon Siluet Ikan Lele Berkumis (Kustom SVG) -->
+          <svg viewBox="0 0 64 40" class="w-6 h-6 fill-current" aria-hidden="true">
+            <!-- Tubuh memanjang & ekor membulat -->
+            <path d="M52 20c0-6.5-7.5-10.5-18-10.5-7.2 0-13.4 2.4-18 5.8L9.5 11.5C6.5 9.8 3 12 3 15.5v9c0 3.5 3.5 5.7 6.5 4l6.5-3.8c4.6 3.4 10.8 5.8 18 5.8 10.5 0 18-4 18-10.5z" />
+            <!-- Sirip punggung & perut -->
+            <path d="M29 10.5c2.5-3.2 7-4.5 11-3.5-2 1.8-3.2 3.2-3.8 4.2z" />
+            <path d="M31 29.5c2 2.4 5.2 3.4 8.5 2.8-1.5-1.4-2.5-2.4-3-3.2z" />
+            <!-- Mata -->
+            <circle cx="44.5" cy="17.2" r="1.9" class="fill-sky-600" />
+            <!-- 4 Kumis Lele -->
+            <path d="M51 17.5c4.2-2.2 7.8-2.2 10.8-1.2M51.5 19.5c4.5-.8 8.2-.2 11 1.4M51 21.5c4.2 1.2 7.5 2.8 9.8 5.2M49.5 23.2c3.2 2.2 5.6 4.5 7 7.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="font-extrabold text-base tracking-tight text-slate-900">
+          Pantau<span class="text-sky-600">Lele</span>
+        </span>
+      </a>
+
+      <!-- Menu Navigasi Ringkas -->
+      <nav class="flex items-center gap-1 sm:gap-2 text-sm font-medium">
+        <a href="#pantauan" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-sky-700 hover:bg-sky-50 transition-colors">
+          Pantauan
+        </a>
+        <a href="#biaya" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-sky-700 hover:bg-sky-50 transition-colors">
+          Biaya
+        </a>
+        <button type="button" data-blog-trigger class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-amber-700 hover:bg-amber-50 transition-colors">
+          Blog
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA (Mobile-First max-w-xl) -->
+  <main id="top" class="max-w-xl mx-auto px-4 pt-6 pb-16 space-y-6">
+
+    <!-- 2. HERO RINGKAS -->
+    <section class="space-y-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-sky-100 shadow-sm text-xs font-semibold text-sky-700">
+        <span class="w-2 h-2 rounded-full bg-green-500"></span>
+        <span>Log Pribadi • Siklus #1</span>
+      </div>
+
+      <div class="space-y-2">
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 leading-tight">
+          Pantau Lele <span class="text-sky-600">dalam Galon</span>
+        </h1>
+        <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+          Catatan harian budidaya lele rumahan.
+        </p>
+      </div>
+
+      <!-- Tombol Aksi + Status Pembaruan -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <button
+          type="button"
+          data-blog-trigger
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white text-sm font-semibold shadow-sm shadow-amber-500/25 transition-all"
+        >
+          <span>Baca Cerita di Blog</span>
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-2 text-xs text-slate-500">
+          <span id="last-updated-text">Memuat data...</span>
+          <button
+            id="btn-reload"
+            type="button"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-sky-300 hover:text-sky-700 text-slate-600 font-medium shadow-sm transition-colors"
+            title="Muat ulang data dari Google Sheets"
+          >
+            <svg id="reload-icon" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            <span>Muat Ulang</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KOTAK GALAT GLOBAL (Tersembunyi kecuali ada error koneksi/izin Google Sheets) -->
+    <section id="global-error" class="hidden rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-800 space-y-2 shadow-sm">
+      <div class="flex items-start gap-3">
+        <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+        </svg>
+        <div class="space-y-1 text-sm">
+          <h2 class="font-bold text-rose-900">Gagal Memuat Data Google Sheets</h2>
+          <p id="global-error-message" class="text-rose-700 leading-relaxed"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BANNER PENGINGAT STATUS GANTI AIR PERSISTEN -->
+    <section id="water-reminder-container" aria-live="polite">
+      <div class="rounded-2xl bg-white border border-sky-100 p-4 shadow-sm animate-pulse">
+        <div class="h-4 w-40 bg-slate-200 rounded mb-2"></div>
+        <div class="h-3 w-64 bg-slate-100 rounded"></div>
+      </div>
+    </section>
+
+    <!-- 4. KARTU RINGKASAN UTAMA -->
+    <section id="pantauan" class="scroll-mt-20 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Ringkasan Utama</h2>
+      </div>
+      <div id="summary-card-container">
+        <div class="rounded-2xl bg-white border border-sky-100 p-5 shadow-sm animate-pulse space-y-4">
+          <div class="h-6 w-48 bg-slate-200 rounded"></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="h-16 bg-slate-100 rounded-xl"></div>
+            <div class="h-16 bg-slate-100 rounded-xl"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. MONITOR HARIAN (HANYA HARI INI & KEMARIN) -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Monitor Harian</h2>
+        <span class="text-xs text-slate-400">Hari Ini &amp; Kemarin</span>
+      </div>
+      <div id="daily-monitor-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="rounded-2xl bg-white border border-sky-100 p-4 shadow-sm animate-pulse h-36"></div>
+        <div class="rounded-2xl bg-white border border-sky-100 p-4 shadow-sm animate-pulse h-36"></div>
+      </div>
+    </section>
+
+    <!-- 6. KONTROL BIAYA (COST CONTROL) -->
+    <section id="biaya" class="scroll-mt-20 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Kontrol Biaya</h2>
+        <span class="text-xs text-slate-400">Estimasi Modal</span>
+      </div>
+      <div id="cost-control-container">
+        <div class="rounded-2xl bg-white border border-sky-100 p-5 shadow-sm animate-pulse h-44"></div>
+      </div>
+    </section>
+
+    <!-- 7. DAFTAR GALON RINGKAS -->
+    <section class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Daftar Galon</h2>
+        <!-- Filter Status Galon -->
+        <div id="galon-filter-group" class="inline-flex items-center p-1 rounded-xl bg-white border border-sky-100 shadow-sm text-xs font-semibold">
+          <button type="button" data-filter="Aktif" class="filter-btn px-3 py-1.5 rounded-lg transition-colors">Aktif</button>
+          <button type="button" data-filter="Panen" class="filter-btn px-3 py-1.5 rounded-lg transition-colors">Panen</button>
+          <button type="button" data-filter="Gagal" class="filter-btn px-3 py-1.5 rounded-lg transition-colors">Gagal</button>
+          <button type="button" data-filter="Semua" class="filter-btn px-3 py-1.5 rounded-lg transition-colors">Semua</button>
+        </div>
+      </div>
+      <div id="galon-list-container" class="space-y-3">
+        <div class="rounded-2xl bg-white border border-sky-100 p-4 shadow-sm animate-pulse h-28"></div>
+      </div>
+    </section>
+
+    <!-- FOOTER RINGKAS -->
+    <footer class="pt-6 border-t border-sky-100 text-center text-xs text-slate-400 space-y-1">
+      <p class="font-medium text-slate-500">PantauLele • Catatan Budidaya Lele Rumahan</p>
+      <p>Data dibaca langsung dari Google Sheets secara real-time.</p>
+    </footer>
+  </main>
+
+  <!-- MODAL INFORMASI BLOG_URL (Muncul hanya jika BLOG_URL masih kosong) -->
+  <div id="blog-info-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs">
+    <div class="w-full max-w-sm rounded-2xl bg-white border border-sky-100 shadow-xl p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+            </svg>
+          </span>
+          <h3 class="font-bold text-slate-900 text-base">Tautan Blog Belum Diisi</h3>
+        </div>
+        <button id="close-blog-modal" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors" aria-label="Tutup modal">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="text-sm text-slate-600 space-y-2 leading-relaxed">
+        <p>Tautan blog utama belum dikonfigurasi pada halaman ini.</p>
+        <p>
+          Untuk mengaktifkannya, buka file <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 text-xs font-mono">index.html</code> lalu isi variabel <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 text-xs font-mono">BLOG_URL</code> di bagian atas script dengan URL blog Anda (misalnya <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 text-xs font-mono">"https://bloganda.com"</code>).
+        </p>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button id="ok-blog-modal" type="button" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold transition-colors">
+          Mengerti
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI PRODUCTION (HARDCODED)
+    // =========================================================================
+    const SHEET_ID = "1gSIw0HujiQiuEhOD4fylWAtRXlVED9V-7Qus0Y6IgeU";
+    const SHEET_GALON = "galon";
+    const SHEET_PAKAN = "pakan";
+    const SHEET_BIAYA = "biaya";
+    const INTERVAL_GANTI_AIR_HARI = 3;
+    const BLOG_URL = "";
+
+    // =========================================================================
+    // STATE APLIKASI
+    // =========================================================================
+    const appState = {
+      galon: [],
+      pakan: [],
+      biaya: [],
+      biayaError: null,
+      activeFilter: "Aktif",
+      biayaExpanded: false,
+      isLoading: false,
+    };
+
+    // =========================================================================
+    // UTILITAS KEAMANAN, FORMAT TANGGAL, & ANGKA
+    // =========================================================================
+
+    /**
+     * Mencegah XSS dengan meng-escape karakter HTML berbahaya.
+     */
+    function escapeHtml(value) {
+      if (value === null || value === undefined) return "";
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /**
+     * Memvalidasi URL agar hanya mengizinkan protokol http/https.
+     */
+    function sanitizeUrl(url) {
+      if (!url) return "";
+      const trimmed = String(url).trim();
+      if (!trimmed) return "";
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+          return parsed.href;
+        }
+      } catch (_) {
+        return "";
+      }
+      return "";
+    }
+
+    /**
+     * Menghasilkan SVG inline siluet ikan lele berkumis.
+     */
+    function getCatfishSvg(className = "w-5 h-5") {
+      return `
+        <svg viewBox="0 0 64 40" class="${className} fill-current" aria-hidden="true">
+          <path d="M52 20c0-6.5-7.5-10.5-18-10.5-7.2 0-13.4 2.4-18 5.8L9.5 11.5C6.5 9.8 3 12 3 15.5v9c0 3.5 3.5 5.7 6.5 4l6.5-3.8c4.6 3.4 10.8 5.8 18 5.8 10.5 0 18-4 18-10.5z" />
+          <path d="M29 10.5c2.5-3.2 7-4.5 11-3.5-2 1.8-3.2 3.2-3.8 4.2z" />
+          <path d="M31 29.5c2 2.4 5.2 3.4 8.5 2.8-1.5-1.4-2.5-2.4-3-3.2z" />
+          <circle cx="44.5" cy="17.2" r="2" class="fill-white/90" />
+          <path d="M51 17.5c4.2-2.2 7.8-2.2 10.8-1.2M51.5 19.5c4.5-.8 8.2-.2 11 1.4M51 21.5c4.2 1.2 7.5 2.8 9.8 5.2M49.5 23.2c3.2 2.2 5.6 4.5 7 7.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      `;
+    }
+
+    /**
+     * Normalisasi kunci kolom CSV (lowercase & trim).
+     */
+    function normalizeRow(rawRow) {
+      const normalized = {};
+      if (!rawRow || typeof rawRow !== "object") return normalized;
+      Object.keys(rawRow).forEach((key) => {
+        const cleanKey = String(key).trim().toLowerCase().replace(/\s+/g, "_");
+        const val = rawRow[key];
+        normalized[cleanKey] = typeof val === "string" ? val.trim() : val;
+      });
+      return normalized;
+    }
+
+    /**
+     * Parse tanggal lokal dari berbagai format umum Google Sheets
+     * (YYYY-MM-DD, DD/MM/YYYY, DD-MM-YYYY, atau Date string).
+     * Mengembalikan Date pada pukul 00:00:00 waktu lokal, atau null jika tidak valid.
+     */
+    function parseLocalDate(input) {
+      if (!input) return null;
+      const str = String(input).trim();
+      if (!str) return null;
+
+      // Format YYYY-MM-DD atau YYYY/MM/DD
+      const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (isoMatch) {
+        const y = parseInt(isoMatch[1], 10);
+        const m = parseInt(isoMatch[2], 10) - 1;
+        const d = parseInt(isoMatch[3], 10);
+        const dt = new Date(y, m, d);
+        return Number.isNaN(dt.getTime()) ? null : dt;
+      }
+
+      // Format DD/MM/YYYY atau DD-MM-YYYY
+      const idMatch = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+      if (idMatch) {
+        const d = parseInt(idMatch[1], 10);
+        const m = parseInt(idMatch[2], 10) - 1;
+        const y = parseInt(idMatch[3], 10);
+        const dt = new Date(y, m, d);
+        return Number.isNaN(dt.getTime()) ? null : dt;
+      }
+
+      // Fallback Date.parse
+      const fallback = new Date(str);
+      if (!Number.isNaN(fallback.getTime())) {
+        return new Date(fallback.getFullYear(), fallback.getMonth(), fallback.getDate());
+      }
+      return null;
+    }
+
+    /**
+     * Mengembalikan tanggal hari ini pada pukul 00:00:00 waktu lokal.
+     */
+    function getTodayLocal() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    /**
+     * Menghitung selisih hari kalender (dateA - dateB) dalam bilangan bulat.
+     */
+    function diffCalendarDays(dateA, dateB) {
+      if (!dateA || !dateB) return 0;
+      const utcA = Date.UTC(dateA.getFullYear(), dateA.getMonth(), dateA.getDate());
+      const utcB = Date.UTC(dateB.getFullYear(), dateB.getMonth(), dateB.getDate());
+      return Math.round((utcA - utcB) / 86400000);
+    }
+
+    /**
+     * Format tanggal ke Bahasa Indonesia (contoh: 4 Des 2026).
+     */
+    function formatTanggalID(date) {
+      if (!date) return "-";
+      return new Intl.DateTimeFormat("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }).format(date);
+    }
+
+    /**
+     * Format angka ke Rupiah Indonesia (contoh: Rp 100.000).
+     */
+    function formatRupiah(amount) {
+      const num = Number.isFinite(amount) ? Math.round(amount) : 0;
+      return "Rp " + new Intl.NumberFormat("id-ID").format(num);
+    }
+
+    /**
+     * Parser nominal tahan format ribuan Indonesia/Internasional:
+     * "25,000", "25.000", "Rp 25.000", "Rp25.000,00", "25000".
+     */
+    function parseNominal(raw) {
+      if (typeof raw === "number") return Number.isFinite(raw) ? raw : 0;
+      if (!raw) return 0;
+      let str = String(raw).trim();
+      if (!str) return 0;
+
+      // Hapus simbol mata uang & spasi
+      str = str.replace(/rp\.?/gi, "").replace(/\s+/g, "");
+
+      // Jika ada koma diikuti 1-2 digit di akhir (desimal ID, misal 25.000,00)
+      if (/,\d{1,2}$/.test(str) && str.includes(".")) {
+        str = str.replace(/\./g, "").replace(",", ".");
+        const val = parseFloat(str);
+        return Number.isFinite(val) ? val : 0;
+      }
+
+      // Jika ada titik diikuti 1-2 digit di akhir dan ada koma sebagai ribuan (misal 25,000.00)
+      if (/\.\d{1,2}$/.test(str) && str.includes(",")) {
+        str = str.replace(/,/g, "");
+        const val = parseFloat(str);
+        return Number.isFinite(val) ? val : 0;
+      }
+
+      // Selain itu, hapus semua karakter non-digit (kecuali tanda minus di depan)
+      const digitsOnly = str.replace(/[^0-9-]/g, "");
+      const parsed = parseInt(digitsOnly, 10);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    /**
+     * Parse bilangan bulat sederhana (untuk jumlah bibit / mati).
+     */
+    function parseIntSafe(raw) {
+      const val = parseNominal(raw);
+      return val > 0 ? val : 0;
+    }
+
+    /**
+     * Mengecek apakah status pakan/ganti air bernilai "Sudah".
+     */
+    function isSudah(val) {
+      return String(val || "").trim().toLowerCase() === "sudah";
+    }
+
+    /**
+     * Normalisasi status galon (Aktif / Panen / Gagal).
+     */
+    function normalizeStatusGalon(val) {
+      const s = String(val || "").trim().toLowerCase();
+      if (s === "panen") return "Panen";
+      if (s === "gagal") return "Gagal";
+      return "Aktif";
+    }
+
+    /**
+     * Normalisasi kategori biaya (Benih / Pakan / Lainnya).
+     */
+    function normalizeKategoriBiaya(val) {
+      const s = String(val || "").trim().toLowerCase();
+      if (s === "benih" || s === "bibit") return "Benih";
+      if (s === "pakan") return "Pakan";
+      return "Lainnya";
+    }
+
+    // =========================================================================
+    // PENGAMBILAN DATA GOOGLE SHEETS (GVIZ CSV + PAPAPARSE)
+    // =========================================================================
+
+    async function fetchSheetCsv(sheetName) {
+      const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(SHEET_ID)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}&_=${Date.now()}`;
+      const response = await fetch(url, { cache: "no-store" });
+
+      if (!response.ok) {
+        throw new Error(`Server mengembalikan status ${response.status} saat memuat tab "${sheetName}".`);
+      }
+
+      const text = await response.text();
+      // Deteksi jika Google mengembalikan halaman login HTML (sheet belum publik)
+      const trimmedStart = text.trim().slice(0, 120).toLowerCase();
+      if (trimmedStart.startsWith("<!doctype html") || trimmedStart.startsWith("<html")) {
+        throw new Error(
+          `Tab "${sheetName}" tidak dapat diakses. Pastikan Google Sheets sudah diatur ke akses publik ("Siapa saja yang memiliki link" → "Pelihat / Viewer").`
+        );
+      }
+
+      const parsed = Papa.parse(text, {
+        header: true,
+        skipEmptyLines: true,
+      });
+
+      if (parsed.errors && parsed.errors.length > 0 && (!parsed.data || parsed.data.length === 0)) {
+        throw new Error(`Format CSV pada tab "${sheetName}" tidak valid.`);
+      }
+
+      return (parsed.data || []).map(normalizeRow);
+    }
+
+    // =========================================================================
+    // RENDER 1: BANNER PENGINGAT GANTI AIR PERSISTEN
+    // =========================================================================
+
+    function renderWaterReminder() {
+      const container = document.getElementById("water-reminder-container");
+      const activeGalons = appState.galon.filter((g) => normalizeStatusGalon(g.status) === "Aktif");
+
+      // Jika tidak ada galon berstatus Aktif
+      if (activeGalons.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex items-center gap-3 shadow-sm">
+            <span class="w-9 h-9 rounded-xl bg-slate-200/80 text-slate-600 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3.75c-3.5 4.8-6.75 8.1-6.75 11.25a6.75 6.75 0 1013.5 0c0-3.15-3.25-6.45-6.75-11.25z" />
+              </svg>
+            </span>
+            <div>
+              <p class="text-sm font-bold text-slate-700">Tidak ada siklus aktif</p>
+              <p class="text-xs text-slate-500">Pengingat ganti air otomatis aktif kembali saat ada galon berstatus Aktif.</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Cari tanggal ganti_air == "Sudah" paling baru dari seluruh tab pakan
+      let lastWaterDate = null;
+      let isFromTebar = false;
+
+      appState.pakan.forEach((row) => {
+        if (isSudah(row.ganti_air)) {
+          const dt = parseLocalDate(row.tanggal);
+          if (dt && (!lastWaterDate || dt > lastWaterDate)) {
+            lastWaterDate = dt;
+          }
+        }
+      });
+
+      // Fallback: gunakan tanggal_tebar paling awal dari galon Aktif
+      if (!lastWaterDate) {
+        isFromTebar = true;
+        activeGalons.forEach((g) => {
+          const dt = parseLocalDate(g.tanggal_tebar);
+          if (dt && (!lastWaterDate || dt < lastWaterDate)) {
+            lastWaterDate = dt;
+          }
+        });
+      }
+
+      if (!lastWaterDate) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-sky-50 border border-sky-200 p-4 text-sm text-sky-800 shadow-sm">
+            <p class="font-bold">Jadwal Ganti Air Belum Tersedia</p>
+            <p class="text-xs text-sky-700 mt-0.5">Tambahkan tanggal tebar atau catatan ganti air pada Google Sheets.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const today = getTodayLocal();
+      const hariSejakGantiAir = Math.max(0, diffCalendarDays(today, lastWaterDate));
+      const tanggalLabel = formatTanggalID(lastWaterDate);
+      const sumberLabel = isFromTebar ? `sejak tebar (${tanggalLabel})` : `(${tanggalLabel})`;
+
+      // KONDISI 1: Aman (< 3 hari)
+      if (hariSejakGantiAir < INTERVAL_GANTI_AIR_HARI) {
+        const sisaHari = INTERVAL_GANTI_AIR_HARI - hariSejakGantiAir;
+        const laluText = hariSejakGantiAir === 0 ? "hari ini" : `${hariSejakGantiAir} hari lalu`;
+
+        container.innerHTML = `
+          <div class="rounded-2xl bg-green-50/90 border border-green-200 p-4 shadow-sm">
+            <div class="flex items-start gap-3">
+              <span class="w-9 h-9 rounded-xl bg-green-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm shadow-green-600/20">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </span>
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-bold text-green-800">Status Air Aman</h3>
+                  <span class="px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-[11px] font-semibold">
+                    ${escapeHtml(laluText)}
+                  </span>
+                </div>
+                <p class="text-xs sm:text-sm text-green-800/90 leading-relaxed">
+                  Ganti air terakhir: <span class="font-semibold">${escapeHtml(tanggalLabel)}</span> ${isFromTebar ? "(acuan tebar awal)" : ""}.
+                  Jadwal ganti air berikutnya dalam <span class="font-bold">${sisaHari} hari</span>.
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // KONDISI 2: Tepat 3 hari (Waktunya Ganti Air Hari Ini!)
+      if (hariSejakGantiAir === INTERVAL_GANTI_AIR_HARI) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-gradient-to-r from-amber-50 to-rose-50 border border-amber-300 p-4 shadow-sm">
+            <div class="flex items-start gap-3">
+              <div class="relative mt-1 shrink-0">
+                <span class="block w-3.5 h-3.5 rounded-full bg-amber-500 animate-pulse ring-4 ring-amber-200"></span>
+              </div>
+              <div class="space-y-1">
+                <h3 class="text-sm font-extrabold text-amber-900">
+                  Waktunya Ganti Air Hari Ini!
+                </h3>
+                <p class="text-xs sm:text-sm text-amber-900/85 leading-relaxed">
+                  Sudah <span class="font-bold">${INTERVAL_GANTI_AIR_HARI} hari</span> sejak ganti air terakhir ${escapeHtml(sumberLabel)}.
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // KONDISI 3: Terlewat (> 3 hari) — Peringatan Darurat Rose Persisten
+      const hariTerlewat = hariSejakGantiAir - INTERVAL_GANTI_AIR_HARI;
+      container.innerHTML = `
+        <div class="rounded-2xl bg-rose-50 border-2 border-rose-300 p-4 shadow-sm shadow-rose-100">
+          <div class="flex items-start gap-3">
+            <div class="relative mt-1 shrink-0">
+              <span class="block w-3.5 h-3.5 rounded-full bg-rose-600 animate-pulse ring-4 ring-rose-200"></span>
+            </div>
+            <div class="space-y-1">
+              <h3 class="text-sm sm:text-base font-extrabold text-rose-800">
+                Ganti Air Terlewat ${hariTerlewat} Hari!
+              </h3>
+              <p class="text-xs sm:text-sm text-rose-700 leading-relaxed">
+                Sudah <span class="font-bold">${hariSejakGantiAir} hari</span> sejak ganti air terakhir ${escapeHtml(sumberLabel)}. Pengingat ini tetap aktif sampai tercatat ganti air terbaru.
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // RENDER 2: KARTU RINGKASAN UTAMA
+    // =========================================================================
+
+    function renderSummaryCard() {
+      const container = document.getElementById("summary-card-container");
+      const allGalons = appState.galon;
+
+      if (allGalons.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-white border border-sky-100 p-5 text-center text-sm text-slate-500 shadow-sm">
+            Belum ada data galon pada tab <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">${escapeHtml(SHEET_GALON)}</code>.
+          </div>
+        `;
+        return;
+      }
+
+      const activeGalons = allGalons.filter((g) => normalizeStatusGalon(g.status) === "Aktif");
+      const targetGalons = activeGalons.length > 0 ? activeGalons : allGalons;
+
+      // Status utama
+      let statusUtama = "Aktif";
+      if (activeGalons.length === 0) {
+        const hasPanen = allGalons.some((g) => normalizeStatusGalon(g.status) === "Panen");
+        statusUtama = hasPanen ? "Panen" : "Gagal";
+      }
+
+      const statusBadgeClass =
+        statusUtama === "Aktif"
+          ? "bg-green-100 text-green-700 border-green-200"
+          : statusUtama === "Panen"
+          ? "bg-sky-100 text-sky-700 border-sky-200"
+          : "bg-rose-100 text-rose-700 border-rose-200";
+
+      // Tanggal tebar paling awal dari galon target
+      let earliestDate = null;
+      targetGalons.forEach((g) => {
+        const dt = parseLocalDate(g.tanggal_tebar);
+        if (dt && (!earliestDate || dt < earliestDate)) {
+          earliestDate = dt;
+        }
+      });
+
+      const today = getTodayLocal();
+      const lamaHari = earliestDate ? Math.max(1, diffCalendarDays(today, earliestDate) + 1) : 0;
+
+      // Total tebar & mati
+      const totalTebar = targetGalons.reduce((acc, g) => acc + parseIntSafe(g.jumlah_tebar), 0);
+      const totalMati = targetGalons.reduce((acc, g) => acc + parseIntSafe(g.jumlah_mati), 0);
+      const totalHidup = Math.max(0, totalTebar - totalMati);
+      const persenMati = totalTebar > 0 ? ((totalMati / totalTebar) * 100).toFixed(1) : "0.0";
+      const persenHidup = totalTebar > 0 ? ((totalHidup / totalTebar) * 100).toFixed(1) : "0.0";
+
+      // Ukuran lele (mendukung format rentang seperti "12-14 cm")
+      const ukuranList = [...new Set(targetGalons.map((g) => String(g.ukuran_lele || "").trim()).filter(Boolean))];
+      const ukuranDisplay = ukuranList.length > 0 ? ukuranList.join(", ") : "-";
+
+      container.innerHTML = `
+        <div class="rounded-2xl bg-white border border-sky-100 shadow-sm overflow-hidden">
+          <!-- Header Kartu -->
+          <div class="px-5 py-4 bg-gradient-to-r from-sky-600 to-sky-500 text-white flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-xs flex items-center justify-center shrink-0">
+                ${getCatfishSvg("w-7 h-7 text-white")}
+              </span>
+              <div>
+                <p class="text-xs text-sky-100 font-medium">Lama Budidaya</p>
+                <p class="text-xl font-extrabold tracking-tight">
+                  ${lamaHari > 0 ? `Hari ke-${lamaHari}` : "Belum dimulai"}
+                </p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold border ${statusBadgeClass}">
+              ${escapeHtml(statusUtama)}
+            </span>
+          </div>
+
+          <!-- Grid Metrik Utama -->
+          <div class="p-5 space-y-4">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div class="rounded-xl bg-sky-50/70 border border-sky-100/80 p-3">
+                <p class="text-[11px] font-medium text-slate-500">Tanggal Tebar</p>
+                <p class="text-sm font-bold text-slate-900 mt-0.5">${escapeHtml(formatTanggalID(earliestDate))}</p>
+              </div>
+              <div class="rounded-xl bg-sky-50/70 border border-sky-100/80 p-3">
+                <p class="text-[11px] font-medium text-slate-500">Jumlah Galon</p>
+                <p class="text-sm font-bold text-slate-900 mt-0.5">${targetGalons.length} Galon</p>
+              </div>
+              <div class="col-span-2 sm:col-span-1 rounded-xl bg-sky-50/70 border border-sky-100/80 p-3">
+                <p class="text-[11px] font-medium text-slate-500">Ukuran Lele</p>
+                <p class="text-sm font-bold text-sky-700 mt-0.5">${escapeHtml(ukuranDisplay)}</p>
+              </div>
+            </div>
+
+            <!-- Baris Populasi & Kematian -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="rounded-xl bg-slate-50 border border-slate-100 p-3.5">
+                <p class="text-[11px] font-medium text-slate-500">Jumlah Tebar Bibit</p>
+                <p class="text-lg font-extrabold text-slate-900 mt-0.5">
+                  ${totalTebar.toLocaleString("id-ID")} <span class="text-xs font-semibold text-slate-500">ekor</span>
+                </p>
+                <p class="text-[11px] font-semibold text-green-600 mt-1">
+                  Hidup: ${totalHidup.toLocaleString("id-ID")} (${persenHidup}%)
+                </p>
+              </div>
+
+              <div class="rounded-xl bg-rose-50/60 border border-rose-100 p-3.5">
+                <p class="text-[11px] font-medium text-rose-700">Jumlah Mati</p>
+                <p class="text-lg font-extrabold text-rose-600 mt-0.5">
+                  ${totalMati.toLocaleString("id-ID")} <span class="text-xs font-semibold text-rose-500">ekor</span>
+                </p>
+                <p class="text-[11px] font-semibold text-rose-600 mt-1">
+                  Kematian: ${persenMati}%
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // RENDER 3: MONITOR HARIAN (HANYA HARI INI & KEMARIN)
+    // =========================================================================
+
+    function renderStatusBadge(label, done) {
+      const cls = done
+        ? "bg-green-100 text-green-700 border-green-200"
+        : "bg-slate-100 text-slate-500 border-slate-200";
+      const text = done ? "Sudah" : "Belum";
+      return `
+        <div class="flex items-center justify-between text-xs py-1">
+          <span class="text-slate-600 font-medium">${escapeHtml(label)}</span>
+          <span class="px-2 py-0.5 rounded-full border font-semibold ${cls}">${text}</span>
+        </div>
+      `;
+    }
+
+    function renderDailyMonitor() {
+      const container = document.getElementById("daily-monitor-container");
+      const today = getTodayLocal();
+      const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+
+      const findRecordForDate = (targetDate) => {
+        // Ambil baris paling akhir jika ada duplikat tanggal yang sama
+        let found = null;
+        appState.pakan.forEach((row) => {
+          const dt = parseLocalDate(row.tanggal);
+          if (dt && diffCalendarDays(dt, targetDate) === 0) {
+            found = row;
+          }
+        });
+        return found;
+      };
+
+      const cards = [
+        { title: "Hari Ini", date: today, record: findRecordForDate(today), highlight: true },
+        { title: "Kemarin", date: yesterday, record: findRecordForDate(yesterday), highlight: false },
+      ];
+
+      container.innerHTML = cards
+        .map(({ title, date, record, highlight }) => {
+          const borderClass = highlight ? "border-sky-200 ring-1 ring-sky-100" : "border-slate-200/80";
+          const safeBlogLink = record ? sanitizeUrl(record.link_blog) : "";
+          const catatan = record && record.catatan ? String(record.catatan).trim() : "";
+
+          return `
+            <article class="rounded-2xl bg-white border ${borderClass} p-4 shadow-sm flex flex-col justify-between space-y-3">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <h3 class="text-sm font-bold text-slate-900">${escapeHtml(title)}</h3>
+                  <span class="text-[11px] font-medium text-slate-400">${escapeHtml(formatTanggalID(date))}</span>
+                </div>
+
+                ${
+                  record
+                    ? `
+                      <div class="divide-y divide-slate-50">
+                        ${renderStatusBadge("Pakan Pagi", isSudah(record.pakan_pagi))}
+                        ${renderStatusBadge("Pakan Sore", isSudah(record.pakan_sore))}
+                        ${renderStatusBadge("Ganti Air", isSudah(record.ganti_air))}
+                      </div>
+                    `
+                    : `
+                      <div class="py-3 text-center">
+                        <p class="text-xs text-slate-400">Belum ada catatan untuk ${escapeHtml(title.toLowerCase())}.</p>
+                      </div>
+                    `
+                }
+
+                ${
+                  catatan
+                    ? `<p class="text-xs text-slate-600 bg-sky-50/60 border border-sky-100/80 rounded-xl p-2.5 leading-relaxed">${escapeHtml(catatan)}</p>`
+                    : ""
+                }
+              </div>
+
+              ${
+                safeBlogLink
+                  ? `
+                    <div class="pt-1">
+                      <a href="${escapeHtml(safeBlogLink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 hover:text-sky-700">
+                        <span>Baca di blog &rarr;</span>
+                      </a>
+                    </div>
+                  `
+                  : ""
+              }
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    // =========================================================================
+    // RENDER 4: KONTROL BIAYA (COST CONTROL)
+    // =========================================================================
+
+    function renderCostControl() {
+      const container = document.getElementById("cost-control-container");
+
+      // Jika tab biaya gagal dimuat atau kosong
+      if (appState.biayaError || appState.biaya.length === 0) {
+        const msg = appState.biayaError
+          ? "Catatan biaya belum dapat dimuat saat ini. Bagian pantauan lainnya tetap berjalan normal."
+          : "Belum ada catatan pengeluaran pada tab biaya.";
+        container.innerHTML = `
+          <div class="rounded-2xl bg-white border border-sky-100 p-5 text-center space-y-1.5 shadow-sm">
+            <p class="text-sm font-semibold text-slate-700">Catatan Biaya Kosong</p>
+            <p class="text-xs text-slate-500">${escapeHtml(msg)}</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Hitung total & rincian per kategori
+      const totals = { Benih: 0, Pakan: 0, Lainnya: 0 };
+      const parsedTransactions = appState.biaya
+        .map((row) => {
+          const nominal = parseNominal(row.nominal);
+          const kategori = normalizeKategoriBiaya(row.kategori);
+          const dateObj = parseLocalDate(row.tanggal);
+          totals[kategori] += nominal;
+          return {
+            dateObj,
+            tanggalText: dateObj ? formatTanggalID(dateObj) : String(row.tanggal || "-"),
+            kategori,
+            deskripsi: String(row.deskripsi || "-"),
+            nominal,
+            idGalon: String(row.id_galon || "").trim(),
+          };
+        })
+        .sort((a, b) => {
+          const timeA = a.dateObj ? a.dateObj.getTime() : 0;
+          const timeB = b.dateObj ? b.dateObj.getTime() : 0;
+          return timeB - timeA;
+        });
+
+      const totalBiaya = totals.Benih + totals.Pakan + totals.Lainnya;
+
+      // Hitung total lele hidup dari galon aktif (fallback ke semua galon jika tidak ada yang aktif)
+      const activeGalons = appState.galon.filter((g) => normalizeStatusGalon(g.status) === "Aktif");
+      const targetGalons = activeGalons.length > 0 ? activeGalons : appState.galon;
+      const totalHidup = targetGalons.reduce((acc, g) => {
+        const hidup = Math.max(0, parseIntSafe(g.jumlah_tebar) - parseIntSafe(g.jumlah_mati));
+        return acc + hidup;
+      }, 0);
+
+      const modalPerEkor = totalHidup > 0 ? totalBiaya / totalHidup : 0;
+
+      const pct = (val) => (totalBiaya > 0 ? Math.round((val / totalBiaya) * 100) : 0);
+      const pctBenih = pct(totals.Benih);
+      const pctPakan = pct(totals.Pakan);
+      const pctLainnya = totalBiaya > 0 ? Math.max(0, 100 - pctBenih - pctPakan) : 0;
+
+      const badgeKategoriClass = (kat) => {
+        if (kat === "Benih") return "bg-sky-100 text-sky-700";
+        if (kat === "Pakan") return "bg-green-100 text-green-700";
+        return "bg-amber-100 text-amber-700";
+      };
+
+      const transaksiHtml = parsedTransactions
+        .map(
+          (tx) => `
+          <div class="py-3 flex items-start justify-between gap-3 text-xs">
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md font-semibold ${badgeKategoriClass(tx.kategori)}">
+                  ${escapeHtml(tx.kategori)}
+                </span>
+                ${
+                  tx.idGalon
+                    ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium">${escapeHtml(tx.idGalon)}</span>`
+                    : ""
+                }
+                <span class="text-slate-400">${escapeHtml(tx.tanggalText)}</span>
+              </div>
+              <p class="text-slate-700 font-medium break-words">${escapeHtml(tx.deskripsi)}</p>
+            </div>
+            <span class="font-bold text-slate-900 whitespace-nowrap shrink-0">
+              ${escapeHtml(formatRupiah(tx.nominal))}
+            </span>
+          </div>
+        `
+        )
+        .join("");
+
+      container.innerHTML = `
+        <div class="rounded-2xl bg-white border border-sky-100 p-5 shadow-sm space-y-4">
+          <!-- Total & Modal per Ekor -->
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p class="text-xs font-medium text-slate-500">Total Pengeluaran</p>
+              <p class="text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
+                ${escapeHtml(formatRupiah(totalBiaya))}
+              </p>
+            </div>
+            <div class="text-left sm:text-right">
+              <p class="text-xs font-medium text-slate-500">Estimasi Modal / Ekor Hidup</p>
+              <p class="text-sm font-bold text-sky-700 mt-0.5">
+                ${totalHidup > 0 ? `${escapeHtml(formatRupiah(modalPerEkor))} <span class="text-xs font-normal text-slate-400">(${totalHidup} ekor)</span>` : "-"}
+              </p>
+            </div>
+          </div>
+
+          <!-- Bar Proporsi Visual -->
+          <div class="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden flex">
+            <div class="bg-sky-500 h-full transition-all" style="width: ${pctBenih}%" title="Benih ${pctBenih}%"></div>
+            <div class="bg-green-500 h-full transition-all" style="width: ${pctPakan}%" title="Pakan ${pctPakan}%"></div>
+            <div class="bg-amber-400 h-full transition-all" style="width: ${pctLainnya}%" title="Lainnya ${pctLainnya}%"></div>
+          </div>
+
+          <!-- 3 Kotak Ringkas per Kategori -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="rounded-xl bg-sky-50/70 border border-sky-100 p-2.5">
+              <div class="flex items-center gap-1.5 text-[11px] font-semibold text-sky-700">
+                <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                <span>Benih</span>
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-slate-900 mt-1 truncate">${escapeHtml(formatRupiah(totals.Benih))}</p>
+              <p class="text-[11px] text-slate-500">${pctBenih}%</p>
+            </div>
+
+            <div class="rounded-xl bg-green-50/70 border border-green-100 p-2.5">
+              <div class="flex items-center gap-1.5 text-[11px] font-semibold text-green-700">
+                <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                <span>Pakan</span>
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-slate-900 mt-1 truncate">${escapeHtml(formatRupiah(totals.Pakan))}</p>
+              <p class="text-[11px] text-slate-500">${pctPakan}%</p>
+            </div>
+
+            <div class="rounded-xl bg-amber-50/70 border border-amber-100 p-2.5">
+              <div class="flex items-center gap-1.5 text-[11px] font-semibold text-amber-700">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span>Lainnya</span>
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-slate-900 mt-1 truncate">${escapeHtml(formatRupiah(totals.Lainnya))}</p>
+              <p class="text-[11px] text-slate-500">${pctLainnya}%</p>
+            </div>
+          </div>
+
+          <!-- Accordion Rincian Pengeluaran (Default Tertutup) -->
+          <div class="pt-1 border-t border-slate-100">
+            <button
+              id="btn-toggle-biaya"
+              type="button"
+              aria-expanded="${appState.biayaExpanded ? "true" : "false"}"
+              class="w-full flex items-center justify-between py-2 text-xs font-semibold text-sky-700 hover:text-sky-800 transition-colors"
+            >
+              <span>Lihat rincian pengeluaran (${parsedTransactions.length} transaksi)</span>
+              <svg class="w-4 h-4 transition-transform ${appState.biayaExpanded ? "rotate-180" : ""}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+              </svg>
+            </button>
+
+            <div id="biaya-accordion-content" class="${appState.biayaExpanded ? "" : "hidden"} divide-y divide-slate-100 max-h-72 overflow-y-auto pr-1">
+              ${transaksiHtml}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const toggleBtn = document.getElementById("btn-toggle-biaya");
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+          appState.biayaExpanded = !appState.biayaExpanded;
+          renderCostControl();
+        });
+      }
+    }
+
+    // =========================================================================
+    // RENDER 5: DAFTAR GALON RINGKAS & FILTER
+    // =========================================================================
+
+    function updateFilterButtonsUI() {
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        const isSelected = btn.getAttribute("data-filter") === appState.activeFilter;
+        if (isSelected) {
+          btn.classList.add("bg-sky-600", "text-white", "shadow-sm");
+          btn.classList.remove("text-slate-600", "hover:bg-sky-50");
+        } else {
+          btn.classList.remove("bg-sky-600", "text-white", "shadow-sm");
+          btn.classList.add("text-slate-600", "hover:bg-sky-50");
+        }
+      });
+    }
+
+    function renderGalonList() {
+      updateFilterButtonsUI();
+      const container = document.getElementById("galon-list-container");
+      const today = getTodayLocal();
+
+      const filtered = appState.galon.filter((g) => {
+        if (appState.activeFilter === "Semua") return true;
+        return normalizeStatusGalon(g.status) === appState.activeFilter;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-white border border-sky-100 p-6 text-center text-sm text-slate-500 shadow-sm">
+            Tidak ada galon dengan status <span class="font-semibold text-slate-700">${escapeHtml(appState.activeFilter)}</span>.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((g) => {
+          const status = normalizeStatusGalon(g.status);
+          const nama = g.nama_galon || g.id_galon || "Galon Tanpa Nama";
+          const tglTebar = parseLocalDate(g.tanggal_tebar);
+          const lamaHari = tglTebar ? Math.max(1, diffCalendarDays(today, tglTebar) + 1) : 0;
+          const tebar = parseIntSafe(g.jumlah_tebar);
+          const mati = parseIntSafe(g.jumlah_mati);
+          const persenMati = tebar > 0 ? ((mati / tebar) * 100).toFixed(1) : "0.0";
+          const ukuran = String(g.ukuran_lele || "-").trim() || "-";
+          const catatan = String(g.catatan || "").trim();
+          const safeEvalLink = sanitizeUrl(g.link_blog);
+
+          const badgeClass =
+            status === "Aktif"
+              ? "bg-green-100 text-green-700 border-green-200"
+              : status === "Panen"
+              ? "bg-sky-100 text-sky-700 border-sky-200"
+              : "bg-rose-100 text-rose-700 border-rose-200";
+
+          const iconWrapClass =
+            status === "Aktif"
+              ? "bg-sky-100 text-sky-600"
+              : status === "Panen"
+              ? "bg-green-100 text-green-600"
+              : "bg-rose-100 text-rose-600";
+
+          return `
+            <article class="rounded-2xl bg-white border border-sky-100 p-4 shadow-sm space-y-3">
+              <!-- Baris Atas: Ikon + Nama + Status -->
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-9 h-9 rounded-xl ${iconWrapClass} flex items-center justify-center shrink-0">
+                    ${getCatfishSvg("w-5 h-5")}
+                  </span>
+                  <div class="min-w-0">
+                    <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(nama)}</h3>
+                    <p class="text-xs text-slate-500">
+                      Tebar ${escapeHtml(formatTanggalID(tglTebar))}${lamaHari > 0 ? ` • Hari ke-${lamaHari}` : ""}
+                    </p>
+                  </div>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border shrink-0 ${badgeClass}">
+                  ${escapeHtml(status)}
+                </span>
+              </div>
+
+              <!-- 3 Metrik Ringkas -->
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="rounded-xl bg-slate-50 border border-slate-100 py-2 px-1.5">
+                  <p class="text-[10px] font-medium text-slate-500 uppercase">Tebar</p>
+                  <p class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">${tebar} ekor</p>
+                </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-100 py-2 px-1.5">
+                  <p class="text-[10px] font-medium text-slate-500 uppercase">Ukuran</p>
+                  <p class="text-xs sm:text-sm font-bold text-sky-700 mt-0.5 truncate">${escapeHtml(ukuran)}</p>
+                </div>
+                <div class="rounded-xl bg-rose-50/50 border border-rose-100/80 py-2 px-1.5">
+                  <p class="text-[10px] font-medium text-rose-600 uppercase">Mati</p>
+                  <p class="text-xs sm:text-sm font-bold text-rose-600 mt-0.5">${mati} (${persenMati}%)</p>
+                </div>
+              </div>
+
+              <!-- Kotak Evaluasi Khusus Status Gagal -->
+              ${
+                status === "Gagal" && (catatan || safeEvalLink)
+                  ? `
+                    <div class="rounded-xl bg-rose-50 border border-rose-200 p-3 space-y-1.5">
+                      <p class="text-[11px] font-bold uppercase tracking-wide text-rose-700">Catatan Evaluasi</p>
+                      ${catatan ? `<p class="text-xs text-rose-800 leading-relaxed">${escapeHtml(catatan)}</p>` : ""}
+                      ${
+                        safeEvalLink
+                          ? `
+                            <a href="${escapeHtml(safeEvalLink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 hover:text-rose-900 underline underline-offset-2">
+                              <span>Baca evaluasi di blog &rarr;</span>
+                            </a>
+                          `
+                          : ""
+                      }
+                    </div>
+                  `
+                  : ""
+              }
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    // =========================================================================
+    // MUAT SELURUH DATA & PENANGANAN GALAT
+    // =========================================================================
+
+    function setGlobalError(message) {
+      const box = document.getElementById("global-error");
+      const msgEl = document.getElementById("global-error-message");
+      if (message) {
+        msgEl.textContent = message;
+        box.classList.remove("hidden");
+      } else {
+        box.classList.add("hidden");
+        msgEl.textContent = "";
+      }
+    }
+
+    async function loadAllData() {
+      if (appState.isLoading) return;
+      appState.isLoading = true;
+      setGlobalError(null);
+
+      const reloadIcon = document.getElementById("reload-icon");
+      const lastUpdatedText = document.getElementById("last-updated-text");
+      if (reloadIcon) reloadIcon.classList.add("animate-spin");
+      if (lastUpdatedText) lastUpdatedText.textContent = "Memperbarui...";
+
+      try {
+        // Muat tab galon, pakan, dan biaya secara paralel
+        const [galonRes, pakanRes, biayaRes] = await Promise.allSettled([
+          fetchSheetCsv(SHEET_GALON),
+          fetchSheetCsv(SHEET_PAKAN),
+          fetchSheetCsv(SHEET_BIAYA),
+        ]);
+
+        // Tab galon & pakan adalah data inti
+        if (galonRes.status === "rejected") {
+          throw galonRes.reason;
+        }
+        if (pakanRes.status === "rejected") {
+          throw pakanRes.reason;
+        }
+
+        appState.galon = galonRes.value;
+        appState.pakan = pakanRes.value;
+
+        // Tab biaya bersifat non-blocking agar tidak merusak dashboard jika kosong/gagal
+        if (biayaRes.status === "fulfilled") {
+          appState.biaya = biayaRes.value;
+          appState.biayaError = null;
+        } else {
+          appState.biaya = [];
+          appState.biayaError = biayaRes.reason ? biayaRes.reason.message : "Gagal memuat tab biaya.";
+        }
+
+        // Render seluruh komponen
+        renderWaterReminder();
+        renderSummaryCard();
+        renderDailyMonitor();
+        renderCostControl();
+        renderGalonList();
+
+        const nowTime = new Intl.DateTimeFormat("id-ID", {
+          hour: "2-digit",
+          minute: "2-digit",
+        }).format(new Date());
+        if (lastUpdatedText) lastUpdatedText.textContent = `Diperbarui ${nowTime}`;
+      } catch (error) {
+        console.error("Kesalahan memuat Google Sheets:", error);
+        const message =
+          error && error.message
+            ? error.message
+            : "Terjadi gangguan jaringan saat mengambil data dari Google Sheets. Periksa koneksi internet dan pastikan spreadsheet bersifat publik (Viewer).";
+        setGlobalError(message);
+        if (lastUpdatedText) lastUpdatedText.textContent = "Gagal memuat";
+      } finally {
+        appState.isLoading = false;
+        if (reloadIcon) reloadIcon.classList.remove("animate-spin");
+      }
+    }
+
+    // =========================================================================
+    // INTERAKSI UI (BLOG MODAL, FILTER GALON, MUAT ULANG)
+    // =========================================================================
+
+    function setupInteractions() {
+      const blogModal = document.getElementById("blog-info-modal");
+      const closeModal = () => blogModal.classList.add("hidden");
+      const openModal = () => blogModal.classList.remove("hidden");
+
+      // Tombol & menu Blog
+      document.querySelectorAll("[data-blog-trigger]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const validBlogUrl = sanitizeUrl(BLOG_URL);
+          if (validBlogUrl) {
+            window.open(validBlogUrl, "_blank", "noopener,noreferrer");
+          } else {
+            openModal();
+          }
+        });
+      });
+
+      document.getElementById("close-blog-modal").addEventListener("click", closeModal);
+      document.getElementById("ok-blog-modal").addEventListener("click", closeModal);
+      blogModal.addEventListener("click", (e) => {
+        if (e.target === blogModal) closeModal();
+      });
+
+      // Filter Daftar Galon
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          appState.activeFilter = btn.getAttribute("data-filter") || "Aktif";
+          renderGalonList();
+        });
+      });
+
+      // Tombol Muat Ulang
+      document.getElementById("btn-reload").addEventListener("click", () => {
+        loadAllData();
+      });
+    }
+
+    // Inisialisasi aplikasi saat DOM siap
+    document.addEventListener("DOMContentLoaded", () => {
+      setupInteractions();
+      loadAllData();
+    });
+  </script>
+</body>
+</html>
